@@ -5,17 +5,17 @@ namespace PaymentGateway.Api.BankClient.Models;
 public class BankPaymentRequest
 {
     [JsonPropertyName("card_number")]
-    public string CardNumber { get; init; } = string.Empty;
+    public required string CardNumber { get; init; }
 
     [JsonPropertyName("expiry_date")]
-    public string ExpiryDate { get; init; } = string.Empty;
+    public required string ExpiryDate { get; init; }
 
     [JsonPropertyName("currency")]
-    public string Currency { get; init; } = string.Empty;
+    public required string Currency { get; init; }
 
     [JsonPropertyName("amount")]
     public int Amount { get; init; }
 
     [JsonPropertyName("cvv")]
-    public string Cvv { get; init; } = string.Empty;
+    public required string Cvv { get; init; }
 }
