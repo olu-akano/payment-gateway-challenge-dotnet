@@ -55,8 +55,7 @@ Processes a card payment.
 
 - **Layered, single project.** `Controller → PaymentService → (IBankClient, IPaymentsRepository)`. Each
   collaborator sits behind an interface so the service can be unit-tested in isolation and the bank
-  swapped in integration tests. I deliberately avoided multi-project "Clean Architecture" scaffolding —
-  the brief explicitly discourages over-engineering and the functional surface is small.
+  swapped in integration tests.
 - **Validation with FluentValidation.** All field rules plus the cross-field expiry check live in
   `PaymentRequestValidator`. The service runs validation before calling the bank, so an invalid request
   becomes a `Rejected` outcome without any bank round-trip. The current clock is injected via
@@ -65,8 +64,7 @@ Processes a card payment.
   (`201`). Rejected is a gateway-side validation failure (`400`). A bank `503` — and, more generally, *any*
   failure to obtain a definitive authorization decision (unexpected status, timeout, connection error) — is
   surfaced as `502 Bad Gateway`: it is an upstream problem, not a client error or an internal bug, and it
-  tells the merchant to retry. Genuinely unexpected exceptions are caught by a global
-  `IExceptionHandler` and returned as RFC-7807 `ProblemDetails` (`500`).
+  tells the merchant to retry. If we run into an unexpected bug, our catch-all handler grabs it, writes the real error to our logs and sends the caller a `500` error with no internal details leaked
 - **PCI posture.** The **CVV is never stored** and the **full PAN is never persisted** — only the last four
   digits (kept as a string so leading zeros survive) are retained and returned. The bank's
   `authorization_code` is stored against the payment for reconciliation but is not returned, matching the
@@ -87,10 +85,10 @@ Processes a card payment.
 ## Assumptions
 
 - Supported currencies are `USD`, `GBP`, `EUR` (the brief asks for validation against no more than three).
-- Storage is the provided in-memory repository (`ConcurrentDictionary`), per the brief.
+- Storage is the provided in-memory, per the brief.
 
 ## What I'd add for production
-
+- Upgrade .NET 10 as .NET 8 reaching its end of support in a few months.
 - **Idempotency keys** on `POST` to prevent double-charging when a client retries a request whose response
   was lost.
 - **Durable, encrypted persistence** in place of the in-memory store.
